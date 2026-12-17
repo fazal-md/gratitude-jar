@@ -1,0 +1,160 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3e7d8"><title>Gratitude Jar</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#3b2718;--paper:#fff8ea;--bg:#f3e7d8;--teal:#2f6361;--wood:#8a5530}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 12px 90px;max-width:560px;margin:auto}
+h1,h2,.hand{font-family:Georgia,serif;font-style:italic}
+header{display:flex;gap:10px;align-items:center;padding:10px 0}header img{width:42px}
+h2{font-size:1.2rem;margin-bottom:8px}
+.card{background:var(--paper);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #5a3a2025}
+button,select,textarea{font:inherit;color:inherit}
+button,select{border:1px solid #c9b394;background:var(--paper);border-radius:10px;padding:8px 14px;min-height:42px}
+.main{background:var(--teal);color:#fff;border:0;width:100%}
+textarea{width:100%;height:80px;border:1px solid #d5c2a5;border-radius:10px;padding:10px;background:#fffdf6}
+small{display:block;text-align:right;opacity:.6}
+.scene{background:linear-gradient(#e9b98077 72%,var(--wood) 72%);border-radius:14px;height:290px;position:relative;margin-bottom:10px;overflow:hidden}
+.cork{position:absolute;left:50%;top:40px;width:96px;height:32px;margin-left:-48px;background:#b9814b;border-radius:8px 8px 3px 3px;z-index:3;transition:.3s}
+.open .cork{transform:translate(75px,-18px) rotate(20deg)}
+.jar{position:absolute;left:50%;top:70px;width:170px;height:200px;margin-left:-85px;border:3px solid #fff;border-radius:30px 30px 36px 36px;background:#ffffff40;box-shadow:inset 12px 0 18px #ffffff80;overflow:hidden}
+.bit{position:absolute;width:42px;height:26px;background:var(--paper);box-shadow:0 1px 3px #0004}
+.tag{position:absolute;left:50%;top:105px;transform:translateX(-50%) rotate(-3deg);background:#f6dfb6;padding:8px 12px;text-align:center;z-index:2;border-radius:6px}
+#slip{position:absolute;left:50%;top:8px;width:80px;height:52px;margin-left:-40px;background:var(--paper);box-shadow:0 2px 6px #0005;opacity:0;z-index:4}
+#slip.go{animation:drop 1.6s ease-in forwards}
+@keyframes drop{0%{opacity:1;transform:translate(-90px,0) rotate(-20deg)}35%{opacity:1;transform:scale(.8)}55%{opacity:1;transform:scale(.45,.6)}100%{opacity:1;transform:translateY(200px) scale(.45) rotate(35deg)}}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.center{text-align:center;margin:8px 0}
+#table{position:relative;height:420px;background:repeating-linear-gradient(#94603a 0 58px,#7d4d2c 58px 60px);border-radius:14px;overflow:hidden;margin-top:10px;display:none}
+.scrap{position:absolute;width:125px;height:88px;padding:8px;background:var(--paper);box-shadow:0 3px 8px #0006;font-size:.82rem;overflow:hidden;touch-action:none;cursor:grab;user-select:none;clip-path:polygon(0 4%,48% 0,100% 3%,98% 100%,55% 96%,2% 100%)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid button{padding:0;min-width:0}
+.g{background:#b9dca0!important}.o{background:#ffdc80!important}.m{background:#f5a9a3!important}
+.year{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.mini i{aspect-ratio:1;border-radius:50%;background:#e4d8c5}
+.lv{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid #eadbc3}.lock{opacity:.5}.now{background:#e3edcf}
+progress{width:100%;height:12px;accent-color:#6f9c4a}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;background:var(--paper);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav button{flex:1;max-width:130px;border:0}nav .on{background:#ecd5bd}
+section{display:none}section.on{display:block}
+dialog{margin:auto;border:0;border-radius:14px;padding:18px;width:min(320px,90vw);background:var(--paper);color:var(--ink)}dialog::backdrop{background:#0007}
+dialog button{width:100%;margin-top:8px}
+@media(prefers-reduced-motion:reduce){#slip.go{animation-duration:.01s}.cork{transition:none}}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><h1>Gratitude Jar</h1></header>
+
+<section id="home" class="on">
+<div class="card"><h2>Add a gratitude cutting</h2><textarea id="text" maxlength="200" placeholder="Write a small moment, person or thing you're grateful for…"></textarea><small id="count">0 / 200</small><button class="main" id="put">Put into jar</button></div>
+<div class="scene" id="scene"><div id="slip"></div><div class="cork"></div><div class="jar" id="jar"></div><div class="tag hand">My Gratitude Jar<br><b id="tagYear"></b></div></div>
+<p class="center" id="total" aria-live="polite"></p>
+<div class="row"><select id="year" aria-label="Choose jar year"></select><button id="scatter">Scatter cuttings</button></div>
+<div id="table"></div>
+</section>
+
+<section id="cal">
+<div class="card"><div class="row"><button id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button id="next" aria-label="Next month">›</button></div><div class="grid" id="days"></div><p class="center">Tap a day to mark how it went.</p></div>
+<div class="card"><h2>2027</h2><div class="year" id="mini"></div></div>
+<div class="card"><h2>Statistics</h2><select id="range"><option value="">All time</option></select><div id="stats"></div></div>
+</section>
+
+<section id="prog"><div class="card" id="rank"></div><div class="card" id="levels"></div></section>
+
+<section id="set"><div class="card"><h2>Backup</h2><p>Your entries are saved only on this phone. Export a backup now and then.</p><p class="row"><button id="exp">Export backup</button><button id="imp">Import backup</button></p><input type="file" id="file" accept=".json" hidden></div></section>
+
+<nav><button data-t="home" class="on">Jar</button><button data-t="cal">Calendar</button><button data-t="prog">Progress</button><button data-t="set">Settings</button></nav>
+<dialog id="dlg"></dialog>
+<script>
+const $=id=>document.getElementById(id), KEY='gratitudeJar';
+let data={cuts:[],days:{}};
+try{data=JSON.parse(localStorage.getItem(KEY))||data}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('Could not save. Phone storage may be full or blocked.')}};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const now=new Date(), Y=now.getFullYear();
+const L=[['Seed of Thanks',50],['Growing Gratitude',100],['Spark of Gratitude',175],['Rooted in Positivity',300],['Heartful Observer',450],['Joy Collector',650],['Abundance Seeker',900],['Gratitude Weaver',1200],['Radiant Appreciator',1600],['Beacon of Gratitude',2100]];
+const MOOD={g:'Grateful',o:'Okay',m:'Mehh'};
+let jarYear=Y, view=now<new Date(2026,11,1)?new Date(2026,11,1):new Date(Y,now.getMonth(),1);
+if(view>new Date(2027,11,1))view=new Date(2027,11,1);
+const inJar=()=>data.cuts.filter(c=>c.y===jarYear);
+
+function dialog(title,buttons){const d=$('dlg');d.replaceChildren(el('p','',title));
+ [...buttons,['Close']].forEach(([label,fn,cls])=>{const b=el('button',cls,label);b.onclick=()=>{d.close();fn&&fn()};d.append(b)});d.showModal()}
+
+function drawJar(){
+ const years=[...new Set([2026,2027,Y,...data.cuts.map(c=>c.y)])].sort();
+ $('year').replaceChildren(...years.map(y=>new Option(y+' jar',y,false,y===jarYear)));
+ const n=inJar().length;$('tagYear').textContent=jarYear;
+ $('total').textContent=n+(n===1?' cutting':' cuttings')+' in this jar';
+ $('jar').replaceChildren(...Array.from({length:Math.min(n,70)},(_,i)=>{const b=el('i','bit');b.style.cssText=`left:${(i*47)%125}px;bottom:${Math.floor(i/4)*9+(i*7)%10}px;transform:rotate(${(i*67)%70-35}deg)`;return b}));
+}
+function scatter(){
+ const t=$('table'),list=inJar();t.style.display='block';t.replaceChildren();
+ if(!list.length){t.append(el('p','scrap','This jar is empty. Add a cutting first.'));return}
+ let z=1;
+ [...list].sort(()=>Math.random()-.5).forEach(c=>{
+  const s=el('div','scrap hand',c.text);s.tabIndex=0;t.append(s);
+  let x=Math.random()*(t.clientWidth-125),y=Math.random()*(t.clientHeight-88),sx,sy,moved;
+  const a=Math.random()*30-15, place=()=>s.style.transform=`translate(${x}px,${y}px) rotate(${a}deg)`;place();
+  const open=()=>dialog(c.text+' ('+new Date(c.at).toLocaleDateString()+')',[['Delete this cutting',()=>dialog('Delete for good? You will lose 5 GP.',[['Delete',()=>{data.cuts=data.cuts.filter(k=>k!==c);save();draw();scatter()}]])]]);
+  s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);s.style.zIndex=++z;sx=e.clientX-x;sy=e.clientY-y;moved=0};
+  s.onpointermove=e=>{if(!s.hasPointerCapture(e.pointerId))return;const nx=e.clientX-sx,ny=e.clientY-sy;if(Math.hypot(nx-x,ny-y)>3)moved=1;
+   if(moved){x=Math.max(-40,Math.min(t.clientWidth-85,nx));y=Math.max(-30,Math.min(t.clientHeight-58,ny));place()}};
+  s.onpointerup=()=>{if(!moved)setTimeout(open,50)};
+  s.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();open()}};
+ });
+}
+function drawProgress(){
+ const gp=data.cuts.length*5, lv=L.filter(l=>gp>=l[1]).length, next=L[lv];
+ const bar=el('progress');bar.max=next?next[1]-(lv?L[lv-1][1]:0):1;bar.value=next?gp-(lv?L[lv-1][1]:0):1;
+ $('rank').replaceChildren(el('h2','',lv?L[lv-1][0]:'Empty Jar'),el('p','',`Level ${lv} with ${gp} GP`),bar,el('p','',next?`${next[1]-gp} GP to ${next[0]}. Each cutting adds 5 GP.`:'You have reached the highest level.'));
+ $('levels').replaceChildren(...L.map((l,i)=>{const r=el('div','lv'+(i>=lv?' lock':i===lv-1?' now':''));r.append(el('span','',`${i+1}. ${l[0]} ${i<lv?'✓':'🔒'}`),el('span','',l[1]+' GP'));return r}));
+}
+const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+function drawCal(){
+ const y=view.getFullYear(),m=view.getMonth(),n=new Date(y,m+1,0).getDate();
+ $('month').textContent=view.toLocaleString('en',{month:'long',year:'numeric'});
+ const cells=['S','M','T','W','T','F','S'].map(d=>el('b','',d));
+ for(let i=0;i<view.getDay();i++)cells.push(el('span'));
+ for(let d=1;d<=n;d++){const k=key(y,m,d),b=el('button',data.days[k]||'',d);
+  b.setAttribute('aria-label',k+' '+(MOOD[data.days[k]]||'not marked'));
+  if(k===key(Y,now.getMonth(),now.getDate()))b.style.border='3px solid var(--teal)';
+  const set=v=>{v?data.days[k]=v:delete data.days[k];save();drawCal()};
+  b.onclick=()=>dialog('How was '+new Date(y,m,d).toDateString()+'?',[...Object.entries(MOOD).map(([v,t])=>[t,()=>set(v),v]),['Clear mark',()=>set()]]);
+  cells.push(b)}
+ $('days').replaceChildren(...cells);
+ $('prev').disabled=view<=new Date(2026,11,1);$('next').disabled=view>=new Date(2027,11,1);
+ $('mini').replaceChildren(...Array.from({length:12},(_,mo)=>{const box=el('div'),g=el('div','mini');
+  for(let i=0;i<new Date(2027,mo,1).getDay();i++)g.append(el('span'));
+  for(let d=1;d<=new Date(2027,mo+1,0).getDate();d++)g.append(el('i',data.days[key(2027,mo,d)]||''));
+  box.append(el('b','',new Date(2027,mo).toLocaleString('en',{month:'short'})),g);box.onclick=()=>{view=new Date(2027,mo,1);drawCal();scrollTo(0,0)};return box}));
+ drawStats();
+}
+function drawStats(){
+ const r=$('range').value, v=Object.entries(data.days).filter(([k])=>k.startsWith(r)).map(e=>e[1]);
+ const cuts=data.cuts.filter(c=>!r||String(c.y)===r).length;
+ $('stats').replaceChildren(el('p','',`Cuttings: ${cuts}. Days marked: ${v.length}.`),...Object.entries(MOOD).map(([k,t])=>{const c=v.filter(x=>x===k).length,p=v.length?Math.round(c/v.length*100):0;
+  const row=el('div'),bar=el('div',k);bar.style.cssText=`height:12px;border-radius:6px;width:${p}%`;row.append(el('p','',`${t}: ${c} (${p}%)`),bar);return row}));
+}
+function draw(){drawJar();drawProgress();drawCal()}
+
+$('text').oninput=e=>$('count').textContent=e.target.value.length+' / 200';
+$('put').onclick=()=>{
+ const text=$('text').value.trim();if(!text){$('text').focus();return}
+ data.cuts.push({text,y:Y,at:Date.now()});save();jarYear=Y;$('text').value='';$('count').textContent='0 / 200';$('table').style.display='none';
+ const s=$('slip');$('put').disabled=true;$('scene').classList.add('open');s.classList.add('go');$('scene').scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(()=>{s.classList.remove('go');$('scene').classList.remove('open');$('put').disabled=false;draw()},1700);
+};
+$('year').onchange=e=>{jarYear=+e.target.value;$('table').style.display='none';drawJar()};
+$('scatter').onclick=scatter;
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);drawCal()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);drawCal()};
+[...new Set([2026,2027,Y])].forEach(y=>$('range').add(new Option(y,y)));
+$('range').onchange=drawStats;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');scrollTo(0,0)});
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='gratitude-backup.json';a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.cuts)||!d.days)throw 0;
+ dialog('Replace everything on this phone with the backup?',[['Replace',()=>{data=d;save();draw()}]])}catch(x){dialog('That file is not a Gratitude Jar backup.',[])}e.target.value=''};
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
